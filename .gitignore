@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.streamlit/
+secrets.toml
+*.secrets.toml
+.env
+.tmp_*
+answer_out.json
+pipeline_out.json
+critic_out.json
+compare_out.json
