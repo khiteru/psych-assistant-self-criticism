@@ -26,24 +26,33 @@ def _streamlit_secrets_available() -> bool:
     )
 
 def _apply_streamlit_secrets() -> None:
-    """Переносит секреты Streamlit в переменные окружения до импорта агентов."""
-    if not _streamlit_secrets_available():
-        return
+    """Переносит секреты Streamlit в переменные окружения."""
     keys = (
-        "LLM_PROVIDER", "LLM_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
-        "GROQ_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "OLLAMA_BASE_URL", "DEMO_MODE",
+        "LLM_PROVIDER",
+        "LLM_API_KEY",
+        "OPENAI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "GROQ_API_KEY",
+        "LLM_BASE_URL",
+        "LLM_MODEL",
+        "OLLAMA_BASE_URL",
+        "DEMO_MODE",
     )
+
     try:
         secrets = st.secrets
     except Exception:
         return
+
     for key in keys:
         if os.environ.get(key):
             continue
+
         try:
             value = secrets.get(key)
         except Exception:
             value = None
+
         if value not in (None, ""):
             os.environ[key] = str(value)
 
