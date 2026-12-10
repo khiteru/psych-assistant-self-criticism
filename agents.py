@@ -314,8 +314,15 @@ def _post_openai_chat(messages: list, model: str, tools: list | None,
         ) from error
     except requests.exceptions.Timeout as error:
         raise TimeoutError("API не ответил вовремя. Попробуйте ещё раз.") from error
-    except requests.exceptions.HTTPError:
-        # HTTPError пробрасываем как есть: интерфейс покажет код и подсказку.
+        except requests.exceptions.HTTPError as error:
+        status_code = error.response.status_code if error.response is not None else None
+
+        if status_code == 429:
+            raise ConnectionError(
+                "Groq ограничил количество запросов (429 Too Many Requests). "
+                "Подождите немного и попробуйте снова. "
+                "Также проверьте лимиты и квоту API."
+            ) from error
         raise
     except ValueError as error:
         raise ValueError("API вернул ответ, который не удалось разобрать как JSON.") from error
