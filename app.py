@@ -149,7 +149,7 @@ with st.sidebar:
     st.header("⚙️ Настройки")
     model = st.selectbox("Модель", get_models()) if LLM_PROVIDER == "ollama" else LLM_MODEL
     show_steps = st.checkbox("Показывать шаги Ответчика", value=True)
-    use_judge = st.checkbox("Вызывать судью", value=True)
+    use_judge = st.checkbox("Вызывать судью", value=False)
     if st.button("Очистить историю"):
         st.session_state.messages = [SYSTEM_MESSAGE.copy()]
         st.session_state.pop("eval_rows", None)
