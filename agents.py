@@ -37,7 +37,7 @@ else:
 _PROVIDER_DEFAULTS = {
     "openai": ("https://api.openai.com/v1", "gpt-4o-mini"),
     "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
-    "groq": ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-20b"),
 }
 _default_base, _default_model = _PROVIDER_DEFAULTS.get(
     _raw_provider,
