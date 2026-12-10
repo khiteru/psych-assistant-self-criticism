@@ -34,6 +34,8 @@ else:
     LLM_PROVIDER = "openai"
 
 # Разумные значения по умолчанию для популярных провайдеров.
+DEFAULT_MODELS = ["qwen2.5:3b", "qwen2.5:7b"]
+
 _PROVIDER_DEFAULTS = {
     "openai": ("https://api.openai.com/v1", "gpt-4o-mini"),
     "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
