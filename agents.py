@@ -315,9 +315,10 @@ def _post_openai_chat(messages: list, model: str, tools: list | None,
         raise ConnectionError(
             "Не удалось подключиться к API. Проверьте LLM_BASE_URL и интернет."
         ) from error
+        
     except requests.exceptions.Timeout as error:
         raise TimeoutError("API не ответил вовремя. Попробуйте ещё раз.") from error
-        except requests.exceptions.HTTPError as error:
+    except requests.exceptions.HTTPError as error:
         status_code = error.response.status_code if error.response is not None else None
 
         if status_code == 429:
