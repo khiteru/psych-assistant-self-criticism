@@ -3,7 +3,10 @@
 """
 import json
 import os
+import re
+from io import BytesIO
 from pathlib import Path
+from pypdf import PdfReader
 
 import pandas as pd
 import requests
@@ -36,6 +39,105 @@ EXAMPLE_QUESTIONS = [
     "Какие практики помогают развивать сострадание к себе?",
 ]
 
+def add_pdf_files(uploaded_files):
+    """Добавляет несколько PDF в общую базу знаний RAG."""
+    data_dir = Path(__file__).resolve().parent / "data"
+    data_dir.mkdir(exist_ok=True)
+
+    chunks_path = data_dir / "chunks.jsonl"
+
+    existing = []
+    if chunks_path.exists():
+        with chunks_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    existing.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+
+    known_sources = {item.get("source") for item in existing}
+    added = 0
+    processed = []
+    errors = []
+
+    for pdf in uploaded_files:
+        source_name = pdf.name
+
+        if source_name in known_sources:
+            continue
+
+        try:
+            reader = PdfReader(BytesIO(pdf.getvalue()))
+            text = "\n\n".join(
+                page.extract_text() or ""
+                for page in reader.pages
+            ).strip()
+
+            if len(text) < 100:
+                errors.append(f"{source_name}: мало извлечённого текста")
+                continue
+
+            paragraphs = [
+                p.strip() for p in re.split(r"\n\s*\n", text)
+                if p.strip()
+            ]
+
+            buffer = ""
+            for paragraph in paragraphs:
+                while len(paragraph) > 1200:
+                    part, paragraph = paragraph[:1200], paragraph[1200:]
+                    if buffer:
+                        existing.append({
+                            "id": f"pdf-{len(existing)+1}",
+                            "text": buffer,
+                            "source": source_name
+                        })
+                        added += 1
+                        buffer = ""
+
+                    existing.append({
+                        "id": f"pdf-{len(existing)+1}",
+                        "text": part,
+                        "source": source_name
+                    })
+                    added += 1
+
+                candidate = (buffer + "\n\n" + paragraph).strip()
+                if len(candidate) <= 1200:
+                    buffer = candidate
+                else:
+                    if buffer:
+                        existing.append({
+                            "id": f"pdf-{len(existing)+1}",
+                            "text": buffer,
+                            "source": source_name
+                        })
+                        added += 1
+                    buffer = paragraph
+
+            if buffer:
+                existing.append({
+                    "id": f"pdf-{len(existing)+1}",
+                    "text": buffer,
+                    "source": source_name
+                })
+                added += 1
+
+            processed.append(source_name)
+            known_sources.add(source_name)
+
+        except Exception as error:
+            errors.append(f"{source_name}: {error}")
+
+    if added:
+        with chunks_path.open("w", encoding="utf-8") as f:
+            for item in existing:
+                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+        reload_knowledge()
+
+    return added, processed, errors
+    
 # --- Демо-режим и отображение результата (как было) ---
 def demo_result(question: str) -> dict:
     message = "Это демо-версия. Полноценный ассистент работает локально или с API. См. README."
@@ -157,7 +259,33 @@ with st.sidebar:
     if is_llm_ready(): st.success(f"API готов: {LLM_MODEL}")
     else: st.warning("API/Ollama недоступна")
     st.divider()
-    st.header("📚 База знаний")
+    st.header("📚 Библиотека знаний")
+
+uploaded_pdfs = st.file_uploader(
+    "Загрузите книги и статьи (PDF)",
+    type=["pdf"],
+    accept_multiple_files=True
+)
+
+if st.button("Добавить документы", disabled=not uploaded_pdfs):
+    with st.spinner("Обрабатываю документы..."):
+        added, processed, errors = add_pdf_files(uploaded_pdfs)
+
+    if added:
+        st.success(f"Добавлено фрагментов: {added}")
+
+    if processed:
+        st.write("Обработанные документы:")
+        for name in processed:
+            st.caption("✓ " + name)
+
+    for error in errors:
+        st.warning(error)
+
+if st.button("🔄 Обновить базу"):
+    reload_knowledge()
+
+st.metric("Фрагментов в базе", get_chunk_count())
     if st.button("Обновить"): reload_knowledge()
     st.caption(f"Фрагментов: {get_chunk_count()}")
 
