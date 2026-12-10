@@ -27,6 +27,7 @@ OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rs
 
 # Провайдер по умолчанию — локальная Ollama. Любое другое значение
 # (openai, openrouter, groq, api) включает OpenAI-совместимый API.
+
 _raw_provider = os.environ.get("LLM_PROVIDER", "ollama").strip().lower()
 if _raw_provider in {"", "ollama", "local"}:
     LLM_PROVIDER = "ollama"
@@ -41,6 +42,7 @@ _PROVIDER_DEFAULTS = {
     "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-20b"),
 }
+
 _default_base, _default_model = _PROVIDER_DEFAULTS.get(
     _raw_provider,
     ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
@@ -52,6 +54,7 @@ _KEY_NAMES = {
     "openrouter": ("LLM_API_KEY", "OPENROUTER_API_KEY"),
     "groq": ("LLM_API_KEY", "GROQ_API_KEY"),
 }
+
 LLM_API_KEY = ""
 for _key_name in _KEY_NAMES.get(_raw_provider, ("LLM_API_KEY", "OPENAI_API_KEY")):
     _value = os.environ.get(_key_name, "").strip()
