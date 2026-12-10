@@ -63,7 +63,7 @@ LLM_BASE_URL = os.environ.get("LLM_BASE_URL", _default_base).rstrip("/")
 LLM_MODEL = os.environ.get("LLM_MODEL", _default_model).strip()
 
 TEMPERATURE = 0.2
-MAX_TOOL_STEPS = 5
+MAX_TOOL_STEPS = 3
 REQUEST_TIMEOUT = (10, 300)  # (подключение, чтение ответа)
 
 
